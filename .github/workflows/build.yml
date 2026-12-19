@@ -11,6 +11,41 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip project
         run: unzip -q MatchReview-Android.zip -d src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch Stockfish engine (optional)
+        continue-on-error: true
+        run: |
+          set -e
+          W="$GITHUB_WORKSPACE/src/app/src/main/assets/www"
+          mkdir -p "$W/sf" /tmp/sfpkg
+          cd /tmp/sfpkg
+          npm init -y >/dev/null 2>&1
+          npm install stockfish@16.0.0 --no-audit --no-fund
+          J=$(find node_modules/stockfish -name '*nnue*single*.js' | head -1)
+          if [ -z "$J" ]; then J=$(find node_modules/stockfish -name '*single*.js' | head -1); fi
+          echo "engine file: $J"
+          test -f "$J"
+          test -f "${J%.js}.wasm"
+          cp "${J%.js}.wasm" "$W/sf/sf.wasm"
+          cp "$J" "$W/sf/sf.js"
+          ls -la "$W/sf"
+      - name: Fetch Tajawal font (optional)
+        continue-on-error: true
+        run: |
+          set -e
+          W="$GITHUB_WORKSPACE/src/app/src/main/assets/www"
+          mkdir -p "$W/fonts" /tmp/fnt
+          cd /tmp/fnt
+          npm init -y >/dev/null 2>&1
+          npm install @fontsource/tajawal@5 --no-audit --no-fund
+          F=node_modules/@fontsource/tajawal/files
+          for w in 400 700; do
+            cp "$F/tajawal-arabic-$w-normal.woff2" "$W/fonts/ar$w.woff2"
+            cp "$F/tajawal-latin-$w-normal.woff2" "$W/fonts/la$w.woff2"
+          done
+          ls -la "$W/fonts"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
