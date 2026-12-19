@@ -28,9 +28,13 @@ jobs:
           echo "engine file: $J"
           test -f "$J"
           test -f "${J%.js}.wasm"
-          cp "${J%.js}.wasm" "$W/sf/sf.wasm"
-          cp "$J" "$W/sf/sf.js"
+          D=$(dirname "$J")
+          B=$(basename "$J" .js)
+          cp "$D/$B.js" "$D/$B.wasm" "$W/sf/"
+          echo "{\"js\":\"$B.js\"}" > "$W/sf/sf.json"
           ls -la "$W/sf"
+          cat "$W/sf/sf.json"
+          grep -o '[A-Za-z0-9_.-]*\.wasm' "$W/sf/$B.js" | sort -u
       - name: Fetch Tajawal font (optional)
         continue-on-error: true
         run: |
