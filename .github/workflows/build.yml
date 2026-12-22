@@ -14,27 +14,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Fetch Stockfish engine (optional)
+      - name: Fetch newest Stockfish (auto-fallback to 16)
         continue-on-error: true
-        run: |
-          set -e
-          W="$GITHUB_WORKSPACE/src/app/src/main/assets/www"
-          mkdir -p "$W/sf" /tmp/sfpkg
-          cd /tmp/sfpkg
-          npm init -y >/dev/null 2>&1
-          npm install stockfish@16.0.0 --no-audit --no-fund
-          J=$(find node_modules/stockfish -name '*nnue*single*.js' | head -1)
-          if [ -z "$J" ]; then J=$(find node_modules/stockfish -name '*single*.js' | head -1); fi
-          echo "engine file: $J"
-          test -f "$J"
-          test -f "${J%.js}.wasm"
-          D=$(dirname "$J")
-          B=$(basename "$J" .js)
-          cp "$D/$B.js" "$D/$B.wasm" "$W/sf/"
-          echo "{\"js\":\"$B.js\"}" > "$W/sf/sf.json"
-          ls -la "$W/sf"
-          cat "$W/sf/sf.json"
-          grep -o '[A-Za-z0-9_.-]*\.wasm' "$W/sf/$B.js" | sort -u
+        run: bash src/tools/fetch-engine.sh "$GITHUB_WORKSPACE/src/app/src/main/assets/www"
       - name: Fetch Tajawal font (optional)
         continue-on-error: true
         run: |
